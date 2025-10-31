@@ -23,7 +23,7 @@ const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().email('Invalid email address'),
   department: z.string().min(1, 'Department is required'),
-  cgpa: z.coerce.number().min(0, 'CGPA must be positive').max(4, 'CGPA cannot be more than 4'),
+  cgpa: z.coerce.number().min(0, 'CGPA must be positive').max(10, 'CGPA cannot be more than 10'),
   skills: z.string().min(1, 'At least one skill is required'),
 });
 
@@ -112,7 +112,7 @@ export default function EditProfilePage() {
                             <FormItem>
                             <FormLabel>CGPA</FormLabel>
                             <FormControl>
-                                <Input type="number" step="0.1" placeholder="e.g., 3.8" {...field} />
+                                <Input type="number" step="0.1" placeholder="e.g., 8.5" {...field} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
