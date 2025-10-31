@@ -4,12 +4,15 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { GraduationCap, Star } from 'lucide-react';
+import { GraduationCap, Star, Edit } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import { Button } from '../ui/button';
+import Link from 'next/link';
 
 export function ProfileCard({ student }: { student: Student }) {
   return (
@@ -53,6 +56,13 @@ export function ProfileCard({ student }: { student: Student }) {
             </div>
         </div>
       </CardContent>
+      <CardFooter className="flex justify-center">
+        <Button asChild variant="outline">
+          <Link href="/edit-profile">
+            <Edit className="mr-2 h-4 w-4" /> Edit Profile
+          </Link>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }

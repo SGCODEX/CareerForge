@@ -6,11 +6,12 @@ import { useRole } from '@/hooks/use-role';
 import { cn } from '@/lib/utils';
 import type { Role } from '@/lib/types';
 
-const navLinks: { [key in Role]: { href: string; label: string }[] } = {
+const navLinks: { [key in Role]: { href: string; label: string; hidden?: boolean }[] } = {
   student: [
     { href: '/', label: 'Dashboard' },
     { href: '/jobs', label: 'Jobs' },
     { href: '/interviews', label: 'Interviews' },
+    { href: '/edit-profile', label: 'Edit Profile', hidden: true },
   ],
   faculty: [{ href: '/', label: 'Dashboard' }],
   recruiter: [
@@ -27,7 +28,7 @@ export function MainNav() {
 
   return (
     <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-      {links.map(({ href, label }) => (
+      {links.filter(link => !link.hidden).map(({ href, label }) => (
         <Link
           key={href}
           href={href}
