@@ -5,22 +5,49 @@ import { usePathname } from 'next/navigation';
 import { useRole } from '@/hooks/use-role';
 import { cn } from '@/lib/utils';
 import type { Role } from '@/lib/types';
+import {
+  LayoutDashboard,
+  Briefcase,
+  FileText,
+  Sparkles,
+  Mic,
+  BookOpen,
+  Bot,
+  User,
+  Building,
+  PlusCircle,
+} from 'lucide-react';
+import {
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from '@/components/ui/sidebar';
+import React from 'react';
 
-const navLinks: { [key in Role]: { href: string; label: string; hidden?: boolean }[] } = {
+type NavLink = {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  hidden?: boolean;
+};
+
+const navLinks: { [key in Role]: NavLink[] } = {
   student: [
-    { href: '/', label: 'Dashboard' },
-    { href: '/jobs', label: 'Jobs' },
-    { href: '/interviews', label: 'Interviews' },
-    { href: '/resume-analyzer', label: 'Resume Analyzer' },
-    { href: '/mock-interviews', label: 'Mock Interviews' },
-    { href: '/courses', label: 'Courses' },
-    { href: '/job-ai-agent', label: 'Job AI Agent' },
-    { href: '/edit-profile', label: 'Edit Profile', hidden: true },
+    { href: '/', label: 'Dashboard', icon: <LayoutDashboard /> },
+    { href: '/jobs', label: 'Jobs', icon: <Briefcase /> },
+    { href: '/interviews', label: 'Interviews', icon: <FileText /> },
+    { href: '/resume-analyzer', label: 'Resume Analyzer', icon: <Sparkles /> },
+    { href: '/mock-interviews', label: 'Mock Interviews', icon: <Mic /> },
+    { href: '/courses', label: 'Courses', icon: <BookOpen /> },
+    { href: '/job-ai-agent', label: 'Job AI Agent', icon: <Bot /> },
+    { href: '/edit-profile', label: 'Edit Profile', icon: <User />, hidden: true },
   ],
-  faculty: [{ href: '/', label: 'Dashboard' }],
+  faculty: [
+    { href: '/', label: 'Dashboard', icon: <Building /> },
+  ],
   recruiter: [
-    { href: '/', label: 'Dashboard' },
-    { href: '/post-job', label: 'Post Job' },
+    { href: '/', label: 'Dashboard', icon: <LayoutDashboard /> },
+    { href: '/post-job', label: 'Post Job', icon: <PlusCircle /> },
   ],
 };
 
@@ -31,19 +58,22 @@ export function MainNav() {
   const links = navLinks[role];
 
   return (
-    <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-      {links.filter(link => !link.hidden).map(({ href, label }) => (
-        <Link
-          key={href}
-          href={href}
-          className={cn(
-            'transition-colors hover:text-foreground/80',
-            pathname === href ? 'text-foreground' : 'text-foreground/60'
-          )}
-        >
-          {label}
-        </Link>
+    <SidebarMenu>
+      {links.filter(link => !link.hidden).map(({ href, label, icon }) => (
+        <SidebarMenuItem key={href}>
+          <Link href={href} legacyBehavior passHref>
+            <SidebarMenuButton
+              isActive={pathname === href}
+              tooltip={{
+                children: label,
+              }}
+            >
+              {icon}
+              <span>{label}</span>
+            </SidebarMenuButton>
+          </Link>
+        </SidebarMenuItem>
       ))}
-    </nav>
+    </SidebarMenu>
   );
 }
