@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CareerCompass',
+  title: 'CareerForge',
   description: 'An AI-Powered Career Development Platform',
 };
 
