@@ -30,7 +30,7 @@ const formSchema = z.object({
 export default function EditProfilePage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { currentStudent } = useRole();
+  const { currentStudent, updateStudent } = useRole();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,9 +44,11 @@ export default function EditProfilePage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real app, you would have a server action to update the student data.
-    // For this demo, we'll just show a success message.
-    console.log(values);
+    updateStudent({
+        ...currentStudent,
+        ...values,
+        skills: values.skills.split(',').map(s => s.trim()),
+    });
     toast({
       title: 'Success!',
       description: 'Your profile has been updated.',
@@ -69,8 +71,7 @@ export default function EditProfilePage() {
                       name="name"
                       render={({ field }) => (
                           <FormItem>
-                          <FormLabel>Full Name</FormLabel>
-                          <FormControl>
+                          <FormLabel>Full Name</FormLabel>                          <FormControl>
                               <Input placeholder="e.g., Alex Johnson" {...field} />
                           </FormControl>
                           <FormMessage />
