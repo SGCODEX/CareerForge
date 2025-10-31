@@ -11,7 +11,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 // Schema for Course Recommendations
-export const CourseSchema = z.object({
+const CourseSchema = z.object({
   title: z
     .string()
     .describe('The concise, clear title of the recommended course.'),
