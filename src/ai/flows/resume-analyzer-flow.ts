@@ -10,9 +10,10 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import pdf from 'pdf-parse';
 
 const ResumeAnalysisInputSchema = z.object({
-  resumeText: z.string().describe('The full text content of the resume.'),
+  resumeDataUri: z.string().describe("The resume file content as a data URI. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type ResumeAnalysisInput = z.infer<typeof ResumeAnalysisInputSchema>;
 
@@ -29,7 +30,7 @@ export async function analyzeResume(input: ResumeAnalysisInput): Promise<ResumeA
 
 const prompt = ai.definePrompt({
   name: 'resumeAnalysisPrompt',
-  input: { schema: ResumeAnalysisInputSchema },
+  input: { schema: z.object({ resumeText: z.string() }) },
   output: { schema: ResumeAnalysisOutputSchema },
   prompt: `You are an expert career coach and resume reviewer for university students applying for internships and jobs. Analyze the following resume text and provide a rating, strengths, and constructive suggestions for improvement.
 
@@ -49,8 +50,25 @@ const resumeAnalysisFlow = ai.defineFlow(
     inputSchema: ResumeAnalysisInputSchema,
     outputSchema: ResumeAnalysisOutputSchema,
   },
-  async (input) => {
-    const { output } = await prompt(input);
+  async ({ resumeDataUri }) => {
+    let resumeText = '';
+    
+    const [header, base64Data] = resumeDataUri.split(',');
+    const mimeType = header.match(/:(.*?);/)?.[1];
+    const dataBuffer = Buffer.from(base64Data, 'base64');
+
+    if (mimeType === 'application/pdf') {
+      const pdfData = await pdf(dataBuffer);
+      resumeText = pdfData.text;
+    } else {
+      resumeText = dataBuffer.toString('utf-8');
+    }
+
+    if (!resumeText) {
+        throw new Error('Could not extract text from the resume.');
+    }
+
+    const { output } = await prompt({ resumeText });
     return output!;
   }
 );

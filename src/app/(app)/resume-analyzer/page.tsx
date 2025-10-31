@@ -29,34 +29,47 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
-  resumeText: z.string().min(100, 'Resume text must be at least 100 characters long.'),
+  resumeText: z.string().min(1, 'Resume content is required.'),
+  resumeDataUri: z.string().optional(),
 });
 
 export default function ResumeAnalyzerPage() {
   const [analysis, setAnalysis] = useState<ResumeAnalysisOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       resumeText: '',
+      resumeDataUri: '',
     },
   });
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-        if (file.type.startsWith('text/')) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const text = e.target?.result as string;
+        setFileName(file.name);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const dataUri = e.target?.result as string;
+            form.setValue('resumeDataUri', dataUri);
+            
+            if (file.type.startsWith('text/')) {
+                const text = atob(dataUri.split(',')[1]);
                 form.setValue('resumeText', text);
-            };
-            reader.readAsText(file);
-        } else {
-            setError('Please upload a plain text file (.txt). PDF and Word documents are not yet supported.');
-        }
+            } else if (file.type === 'application/pdf') {
+                // For PDF, we just need the data URI for the backend.
+                // We'll put a placeholder in the text area.
+                form.setValue('resumeText', `PDF file selected: ${file.name}. Content will be analyzed.`);
+            } else {
+                 setError('Please upload a plain text (.txt) or PDF file.');
+                 setFileName(null);
+            }
+        };
+        reader.readAsDataURL(file);
     }
   };
 
@@ -64,8 +77,22 @@ export default function ResumeAnalyzerPage() {
     setIsLoading(true);
     setError(null);
     setAnalysis(null);
+
+    let dataUri = values.resumeDataUri;
+
+    // If there's no data URI (e.g., text was pasted), create one.
+    if (!dataUri && values.resumeText) {
+        dataUri = `data:text/plain;base64,${btoa(values.resumeText)}`;
+    }
+
+    if (!dataUri) {
+        setError('Please provide resume content either by pasting or uploading a file.');
+        setIsLoading(false);
+        return;
+    }
+
     try {
-      const result = await analyzeResume(values);
+      const result = await analyzeResume({ resumeDataUri: dataUri });
       setAnalysis(result);
     } catch (e) {
       console.error(e);
@@ -90,7 +117,7 @@ export default function ResumeAnalyzerPage() {
         <CardHeader>
           <CardTitle>Analyze Your Resume</CardTitle>
           <CardDescription>
-            You can either paste your resume text below or upload a text file.
+            You can either paste your resume text below or upload a TXT/PDF file.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -100,12 +127,14 @@ export default function ResumeAnalyzerPage() {
                 <div className="grid gap-2">
                     <Label htmlFor="resume-file">Upload Resume File</Label>
                     <div className="flex items-center gap-2">
-                        <Input id="resume-file" type="file" onChange={handleFileChange} accept=".txt" className="flex-grow" />
-                        <Button type="button" variant="outline" size="icon" onClick={() => document.getElementById('resume-file')?.click()}>
-                            <Upload className="h-4 w-4" />
+                        <Input id="resume-file" type="file" onChange={handleFileChange} accept=".txt,.pdf" className="hidden" />
+                        <Button type="button" variant="outline" onClick={() => document.getElementById('resume-file')?.click()}>
+                            <Upload className="h-4 w-4 mr-2" />
+                            Choose File
                         </Button>
+                         {fileName && <span className="text-sm text-muted-foreground">{fileName}</span>}
                     </div>
-                     <p className="text-xs text-muted-foreground">Please upload a plain text (.txt) file.</p>
+                     <p className="text-xs text-muted-foreground">Supported files: .txt, .pdf</p>
                 </div>
                 <div className="relative">
                     <div className="absolute inset-0 flex items-center">
