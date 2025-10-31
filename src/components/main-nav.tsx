@@ -1,0 +1,44 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useRole } from '@/hooks/use-role';
+import { cn } from '@/lib/utils';
+import type { Role } from '@/lib/types';
+
+const navLinks: { [key in Role]: { href: string; label: string }[] } = {
+  student: [
+    { href: '/', label: 'Dashboard' },
+    { href: '/jobs', label: 'Jobs' },
+    { href: '/interviews', label: 'Interviews' },
+  ],
+  faculty: [{ href: '/', label: 'Dashboard' }],
+  recruiter: [
+    { href: '/', label: 'Dashboard' },
+    { href: '/post-job', label: 'Post Job' },
+  ],
+};
+
+export function MainNav() {
+  const { role } = useRole();
+  const pathname = usePathname();
+
+  const links = navLinks[role];
+
+  return (
+    <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+      {links.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          className={cn(
+            'transition-colors hover:text-foreground/80',
+            pathname === href ? 'text-foreground' : 'text-foreground/60'
+          )}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
