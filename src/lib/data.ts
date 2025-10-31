@@ -10,6 +10,7 @@ export let students: Student[] = [
     skills: ['React', 'Node.js', 'Python', 'Machine Learning', 'Next.js'],
     email: 'alex.j@university.edu',
     avatarUrl: 'https://picsum.photos/seed/1/100/100',
+    careerGoal: 'Software Engineer',
   },
   {
     id: 2,
@@ -20,6 +21,7 @@ export let students: Student[] = [
     skills: ['C++', 'Embedded Systems', 'VHDL', 'MATLAB'],
     email: 'brenda.s@university.edu',
     avatarUrl: 'https://picsum.photos/seed/2/100/100',
+    careerGoal: 'Hardware Engineer',
   },
   {
     id: 3,
@@ -30,6 +32,7 @@ export let students: Student[] = [
     skills: ['Python', 'R', 'SQL', 'Tableau', 'Pandas'],
     email: 'charlie.b@university.edu',
     avatarUrl: 'https://picsum.photos/seed/3/100/100',
+    careerGoal: 'Data Scientist',
   },
 ];
 

@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { GraduationCap, Star, Edit, Building } from 'lucide-react';
+import { GraduationCap, Star, Edit, Building, Briefcase } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
 import Link from 'next/link';
@@ -30,6 +30,13 @@ export function ProfileCard({ student }: { student: Student }) {
         <CardDescription>{student.email}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <div className="flex justify-between items-center text-sm">
+            <span className="flex items-center text-muted-foreground">
+                <Briefcase className="h-4 w-4 mr-2" />
+                Career Goal
+            </span>
+            <span className="font-medium">{student.careerGoal}</span>
+        </div>
         <div className="flex justify-between items-center text-sm">
             <span className="flex items-center text-muted-foreground">
                 <Building className="h-4 w-4 mr-2" />

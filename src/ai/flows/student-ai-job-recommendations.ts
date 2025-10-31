@@ -11,18 +11,19 @@
 'use server';
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const JobRecommendationsInputSchema = z.object({
   skills: z.string().describe('The skills of the student.'),
   department: z.string().describe('The department of the student.'),
   cgpa: z.number().describe('The CGPA of the student.'),
+  careerGoal: z.string().describe('The desired career goal of the student.'),
 });
 export type JobRecommendationsInput = z.infer<typeof JobRecommendationsInputSchema>;
 
 const JobRecommendationsOutputSchema = z.object({
-  jobRecommendations: z.string().describe('The job recommendations for the student.'),
-  careerPaths: z.string().describe('The career paths for the student.'),
+  jobRecommendations: z.string().describe('The job recommendations for the student, tailored to their career goal.'),
+  careerPaths: z.string().describe('The career paths for the student, tailored to their career goal.'),
 });
 export type JobRecommendationsOutput = z.infer<typeof JobRecommendationsOutputSchema>;
 
@@ -34,14 +35,15 @@ const prompt = ai.definePrompt({
   name: 'jobRecommendationsPrompt',
   input: {schema: JobRecommendationsInputSchema},
   output: {schema: JobRecommendationsOutputSchema},
-  prompt: `You are a career advisor. Based on the student's skills, department, and CGPA, provide job recommendations and potential career paths.
+  prompt: `You are an expert career advisor for university students. Based on the student's profile, provide job recommendations and potential career paths that align with their stated career goal.
 
-Skills: {{{skills}}}
-Department: {{{department}}}
-CGPA: {{{cgpa}}}
+**Student Profile:**
+- **Career Goal:** {{{careerGoal}}}
+- **Skills:** {{{skills}}}
+- **Department:** {{{department}}}
+- **CGPA:** {{{cgpa}}}
 
-Job Recommendations:
-Career Paths: `,
+Provide specific job titles and suggest career trajectories that are highly relevant to their goal.`,
 });
 
 const jobRecommendationsFlow = ai.defineFlow(

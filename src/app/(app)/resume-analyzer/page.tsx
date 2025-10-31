@@ -27,6 +27,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useRole } from '@/hooks/use-role';
 
 const formSchema = z.object({
   resumeText: z.string().min(1, 'Resume content is required.'),
@@ -38,6 +39,7 @@ export default function ResumeAnalyzerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const { currentStudent } = useRole();
 
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -92,7 +94,10 @@ export default function ResumeAnalyzerPage() {
     }
 
     try {
-      const result = await analyzeResume({ resumeDataUri: dataUri });
+      const result = await analyzeResume({ 
+          resumeDataUri: dataUri,
+          careerGoal: currentStudent.careerGoal 
+        });
       setAnalysis(result);
     } catch (e) {
       console.error(e);
@@ -109,7 +114,7 @@ export default function ResumeAnalyzerPage() {
             AI Resume Analyzer
         </h1>
         <p className="text-muted-foreground mt-2">
-            Get instant feedback on your resume to land your dream job.
+            Get instant, personalized feedback on your resume for your target role of <strong>{currentStudent.careerGoal}</strong>.
         </p>
       </div>
 
@@ -117,7 +122,7 @@ export default function ResumeAnalyzerPage() {
         <CardHeader>
           <CardTitle>Analyze Your Resume</CardTitle>
           <CardDescription>
-            You can either paste your resume text below or upload a TXT/PDF file.
+            You can either paste your resume text below or upload a TXT/PDF file. The analysis will be tailored for a <strong>{currentStudent.careerGoal}</strong> position.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -193,7 +198,7 @@ export default function ResumeAnalyzerPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Analysis Complete!</CardTitle>
-                <CardDescription>Here's the feedback on your resume.</CardDescription>
+                <CardDescription>Here's the feedback on your resume for a <strong>{currentStudent.careerGoal}</strong> role.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div>
