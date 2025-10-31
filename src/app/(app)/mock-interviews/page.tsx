@@ -10,6 +10,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { getInterviewFeedback } from '@/ai/flows/mock-interview-flow';
 
 type QuestionType = 'behavioral' | 'technical-quiz' | 'coding-challenge';
 
@@ -41,20 +42,19 @@ const mockQuestions: Record<QuestionType, Question[]> = {
   ],
 };
 
-const mockFeedback = "This is a great start! To make your answer even stronger, try to use the STAR method (Situation, Task, Action, Result) to structure your response. For example, you could start by describing the specific situation, then the task you needed to accomplish, the actions you took, and finally, the positive result of your actions. This will make your answer more compelling and easier for the interviewer to follow.";
-
-
 export default function MockInterviewsPage() {
   const [questionType, setQuestionType] = useState<QuestionType>('behavioral');
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [suggestedAnswer, setSuggestedAnswer] = useState<string | null>(null);
   const [history, setHistory] = useState<InterviewHistory[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const getNewQuestion = () => {
     setFeedback(null);
+    setSuggestedAnswer(null);
     setAnswer('');
     setCurrentQuestion(null);
     setIsLoading(true);
@@ -67,15 +67,27 @@ export default function MockInterviewsPage() {
     }, 500);
   };
 
-  const handleSubmitAnswer = () => {
+  const handleSubmitAnswer = async () => {
       if (!currentQuestion || !answer) return;
       setIsSubmitting(true);
-      // Simulate AI feedback
-      setTimeout(() => {
-        setFeedback(mockFeedback);
-        setHistory(prev => [{ question: currentQuestion, answer, feedback: mockFeedback }, ...prev]);
-        setIsSubmitting(false);
-      }, 1000);
+      setFeedback(null);
+      setSuggestedAnswer(null);
+      
+      try {
+        const result = await getInterviewFeedback({
+            question: currentQuestion.text,
+            answer: answer,
+            questionType: currentQuestion.type,
+        });
+        setFeedback(result.feedback);
+        setSuggestedAnswer(result.suggestedAnswer);
+        setHistory(prev => [{ question: currentQuestion, answer, feedback: result.feedback }, ...prev]);
+      } catch (error) {
+        console.error("Failed to get feedback:", error);
+        setFeedback("Sorry, I couldn't process your answer right now. Please try again.");
+      }
+
+      setIsSubmitting(false);
   }
 
   const renderAnswerInput = () => {
@@ -83,7 +95,6 @@ export default function MockInterviewsPage() {
 
     switch (currentQuestion.type) {
       case 'behavioral':
-      case 'long-answer':
         return (
           <Textarea
             placeholder="Type your answer here..."
@@ -170,12 +181,29 @@ export default function MockInterviewsPage() {
           </Card>
         )}
 
-        {feedback && (
-            <Alert>
-                <Sparkles className="h-4 w-4" />
-                <AlertTitle>AI Feedback</AlertTitle>
-                <AlertDescription className="whitespace-pre-wrap">{feedback}</AlertDescription>
-            </Alert>
+        {(feedback || suggestedAnswer) && (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center">
+                        <Sparkles className="h-5 w-5 mr-2 text-primary" />
+                        AI Feedback
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    {feedback && (
+                        <Alert>
+                            <AlertTitle className="font-semibold">Critique</AlertTitle>
+                            <AlertDescription className="whitespace-pre-wrap mt-2">{feedback}</AlertDescription>
+                        </Alert>
+                    )}
+                    {suggestedAnswer && (
+                        <Alert variant="default">
+                             <AlertTitle className="font-semibold">Suggested Approach</AlertTitle>
+                            <AlertDescription className="whitespace-pre-wrap mt-2">{suggestedAnswer}</AlertDescription>
+                        </Alert>
+                    )}
+                </CardContent>
+            </Card>
         )}
       </div>
 
@@ -193,8 +221,8 @@ export default function MockInterviewsPage() {
             <ScrollArea className="h-[calc(100vh-20rem)]">
                 {history.length > 0 ? (
                     <div className="space-y-4 pr-4">
-                        {history.map((item) => (
-                            <div key={item.question.id} className="text-sm border-l-2 pl-3">
+                        {history.map((item, index) => (
+                            <div key={`${item.question.id}-${index}`} className="text-sm border-l-2 pl-3">
                                 <p className="font-semibold">{item.question.text}</p>
                                 <p className="text-muted-foreground mt-1 truncate">Your answer: {item.answer}</p>
                             </div>
