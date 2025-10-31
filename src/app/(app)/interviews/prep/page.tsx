@@ -20,50 +20,31 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Loader2, Sparkles, Upload, ArrowLeft, Lightbulb, CheckCircle2 } from 'lucide-react';
+import { Loader2, Sparkles, ArrowLeft, Lightbulb, CheckCircle2 } from 'lucide-react';
 import { getInterviewRoadmap, InterviewRoadmapOutput } from '@/ai/flows/interview-roadmap-flow';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 
 const formSchema = z.object({
-  jobDescriptionDataUri: z.string().min(1, 'Please upload a Job Description file.'),
+  role: z.string().min(1, 'Role title is required.'),
+  company: z.string().min(1, 'Company name is required.'),
+  days: z.coerce.number().min(1, 'Please enter at least 1 day.'),
 });
 
 export default function InterviewPrepPage() {
   const [analysis, setAnalysis] = useState<InterviewRoadmapOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      jobDescriptionDataUri: '',
+      role: '',
+      company: '',
+      days: 7,
     },
   });
-  
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      if (file.type !== 'application/pdf') {
-        setError('Please upload a PDF file.');
-        setFileName(null);
-        form.setValue('jobDescriptionDataUri', '');
-        return;
-      }
-      
-      setError(null);
-      setFileName(file.name);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-          const dataUri = e.target?.result as string;
-          form.setValue('jobDescriptionDataUri', dataUri);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -71,13 +52,11 @@ export default function InterviewPrepPage() {
     setAnalysis(null);
 
     try {
-      const result = await getInterviewRoadmap({ 
-          jobDescriptionDataUri: values.jobDescriptionDataUri,
-      });
+      const result = await getInterviewRoadmap(values);
       setAnalysis(result);
     } catch (e) {
       console.error(e);
-      setError('Failed to analyze job description. Please try again.');
+      setError('Failed to generate roadmap. Please try again.');
     }
     setIsLoading(false);
   }
@@ -96,7 +75,7 @@ export default function InterviewPrepPage() {
             AI Interview Prep
         </h1>
         <p className="text-muted-foreground mt-2">
-            Upload a Job Description (JD) to get a custom preparation roadmap.
+            Enter your interview details to get a custom preparation roadmap.
         </p>
       </div>
 
@@ -104,27 +83,48 @@ export default function InterviewPrepPage() {
         <CardHeader>
           <CardTitle>Get Your Prep Plan</CardTitle>
           <CardDescription>
-            Upload the job description PDF for the role you're interviewing for.
+            Provide the details for the role you're interviewing for.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
+              <div className="grid md:grid-cols-2 gap-4">
+                <FormField
                   control={form.control}
-                  name="jobDescriptionDataUri"
-                  render={() => (
+                  name="role"
+                  render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Job Description File (PDF)</FormLabel>
+                        <FormLabel>Role Title</FormLabel>
                         <FormControl>
-                          <div className="flex items-center gap-2">
-                              <Input id="jd-file" type="file" onChange={handleFileChange} accept=".pdf" className="hidden" />
-                              <Button type="button" variant="outline" onClick={() => document.getElementById('jd-file')?.click()}>
-                                  <Upload className="h-4 w-4 mr-2" />
-                                  Choose PDF
-                              </Button>
-                              {fileName && <span className="text-sm text-muted-foreground">{fileName}</span>}
-                          </div>
+                          <Input placeholder="e.g., Software Engineer" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="company"
+                  render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Company</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Google" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+               <FormField
+                  control={form.control}
+                  name="days"
+                  render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Days to Prepare</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="e.g., 7" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>
@@ -159,7 +159,7 @@ export default function InterviewPrepPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Your Personalized Interview Roadmap</CardTitle>
-                <CardDescription>Based on the job description, here is a suggested plan to prepare for your interview.</CardDescription>
+                <CardDescription>Based on your input, here is a suggested plan to prepare for your interview.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <Alert>

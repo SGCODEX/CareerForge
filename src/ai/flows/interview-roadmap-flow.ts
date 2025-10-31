@@ -1,24 +1,25 @@
 'use server';
 
 /**
- * @fileOverview Provides an interview preparation roadmap based on a job description.
+ * @fileOverview Provides an interview preparation roadmap based on user input.
  *
- * - getInterviewRoadmap: Analyzes a job description and generates a study plan.
+ * - getInterviewRoadmap: Analyzes job details and generates a study plan.
  * - InterviewRoadmapInput - The input type for the getInterviewRoadmap function.
  * - InterviewRoadmapOutput - The return type for the getInterviewRoadmap function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import pdf from 'pdf-parse';
 
 const InterviewRoadmapInputSchema = z.object({
-  jobDescriptionDataUri: z.string().describe("The job description file content as a data URI. Expected format: 'data:application/pdf;base64,<encoded_data>'."),
+  role: z.string().describe('The job title or role the user is interviewing for.'),
+  company: z.string().describe('The name of the company.'),
+  days: z.number().describe('The number of days the user has to prepare for the interview.'),
 });
 export type InterviewRoadmapInput = z.infer<typeof InterviewRoadmapInputSchema>;
 
 const InterviewRoadmapOutputSchema = z.object({
-  focusAreas: z.string().describe('A summary of the key technical skills and soft skills to focus on, based on the job description.'),
+  focusAreas: z.string().describe('A summary of the key technical skills and soft skills to focus on, based on the role and company.'),
   roadmap: z
     .array(
       z.object({
@@ -28,8 +29,8 @@ const InterviewRoadmapOutputSchema = z.object({
           .describe('A paragraph describing the tasks and topics to cover in this step.'),
       })
     )
-    .describe('A step-by-step preparation plan with 3-5 steps.'),
-  potentialQuestions: z.string().describe('A list of 5-7 potential interview questions (technical and behavioral) derived from the job description.'),
+    .describe('A step-by-step preparation plan with a realistic timeline based on the number of days provided.'),
+  potentialQuestions: z.string().describe('A list of 5-7 potential interview questions (technical and behavioral) derived from the job role and company.'),
 });
 export type InterviewRoadmapOutput = z.infer<typeof InterviewRoadmapOutputSchema>;
 
@@ -39,28 +40,30 @@ export async function getInterviewRoadmap(input: InterviewRoadmapInput): Promise
 
 const prompt = ai.definePrompt({
   name: 'interviewRoadmapPrompt',
-  input: { schema: z.object({ jobDescriptionText: z.string() }) },
+  input: { schema: InterviewRoadmapInputSchema },
   output: { schema: InterviewRoadmapOutputSchema },
-  prompt: `You are an expert career coach for software engineers. Your task is to create a personalized interview preparation roadmap based on the provided job description text.
+  prompt: `You are an expert career coach for software engineers. Your task is to create a personalized interview preparation roadmap based on the provided job details.
 
-**Job Description Text:**
-{{{jobDescriptionText}}}
+**Interview Details:**
+- **Role:** {{{role}}}
+- **Company:** {{{company}}}
+- **Days to Prepare:** {{{days}}}
 
 ---
 
 **Your Task:**
 
 1.  **Identify Focus Areas:**
-    *   Analyze the job description and summarize the most critical technical skills (e.g., programming languages, frameworks, databases, tools) and important soft skills (e.g., teamwork, communication, problem-solving).
+    *   Based on the role and company, summarize the most critical technical skills (e.g., programming languages, data structures, algorithms, system design) and important soft skills (e.g., teamwork, communication, problem-solving) the user should prioritize.
 
 2.  **Create a Preparation Roadmap:**
-    *   Design a clear, step-by-step preparation plan with 3 to 5 logical steps.
-    *   Each step should have a title (e.g., "Step 1: Master the Fundamentals," "Step 2: Project Deep Dive & STAR Method").
-    *   For each step, provide a detailed paragraph explaining what the user should focus on. This could include reviewing specific technologies, preparing stories for behavioral questions, or practicing coding problems related to the company's domain.
+    *   Design a clear, step-by-step preparation plan that is realistic for the given number of days.
+    *   Each step should have a title (e.g., "Days 1-3: Master Core Data Structures," "Day 4: System Design Fundamentals").
+    *   For each step, provide a detailed paragraph explaining what the user should focus on.
 
 3.  **Generate Potential Questions:**
-    *   Based on the skills and responsibilities listed in the job description, create a list of 5-7 potential interview questions.
-    *   Include a mix of technical questions that test the required skills and behavioral questions tailored to the role.
+    *   Based on the role and company, create a list of 5-7 potential interview questions.
+    *   Include a mix of technical questions that test the required skills and behavioral questions tailored to the company's likely values.
 
 Generate a response in the format defined by the output schema.`,
 });
@@ -71,25 +74,8 @@ const interviewRoadmapFlow = ai.defineFlow(
     inputSchema: InterviewRoadmapInputSchema,
     outputSchema: InterviewRoadmapOutputSchema,
   },
-  async ({ jobDescriptionDataUri }) => {
-    let jobDescriptionText = '';
-    
-    const [header, base64Data] = jobDescriptionDataUri.split(',');
-    const mimeType = header.match(/:(.*?);/)?.[1];
-    const dataBuffer = Buffer.from(base64Data, 'base64');
-
-    if (mimeType === 'application/pdf') {
-      const pdfData = await pdf(dataBuffer);
-      jobDescriptionText = pdfData.text;
-    } else {
-        throw new Error('Invalid file type. Only PDF is supported.');
-    }
-
-    if (!jobDescriptionText) {
-        throw new Error('Could not extract text from the job description file.');
-    }
-
-    const { output } = await prompt({ jobDescriptionText });
+  async (input) => {
+    const { output } = await prompt(input);
     return output!;
   }
 );
