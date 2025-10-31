@@ -29,13 +29,19 @@ type NavLink = {
   label: string;
   icon: React.ReactNode;
   hidden?: boolean;
+  match?: (pathname: string) => boolean;
 };
 
 const navLinks: { [key in Role]: NavLink[] } = {
   student: [
     { href: '/', label: 'Dashboard', icon: <LayoutDashboard /> },
     { href: '/jobs', label: 'Jobs', icon: <Briefcase /> },
-    { href: '/interviews', label: 'Interviews', icon: <FileText /> },
+    { 
+      href: '/interviews', 
+      label: 'Interviews', 
+      icon: <FileText />,
+      match: (pathname) => pathname.startsWith('/interviews'),
+    },
     { href: '/resume-analyzer', label: 'Resume Analyzer', icon: <Sparkles /> },
     { href: '/mock-interviews', label: 'Mock Interviews', icon: <Mic /> },
     { href: '/courses', label: 'Courses', icon: <BookOpen /> },
@@ -59,11 +65,11 @@ export function MainNav() {
 
   return (
     <SidebarMenu>
-      {links.filter(link => !link.hidden).map(({ href, label, icon }) => (
+      {links.filter(link => !link.hidden).map(({ href, label, icon, match }) => (
         <SidebarMenuItem key={href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === href}
+            isActive={match ? match(pathname) : pathname === href}
             tooltip={{
               children: label,
             }}
