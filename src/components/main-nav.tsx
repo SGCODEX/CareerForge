@@ -61,17 +61,18 @@ export function MainNav() {
     <SidebarMenu>
       {links.filter(link => !link.hidden).map(({ href, label, icon }) => (
         <SidebarMenuItem key={href}>
-          <Link href={href} legacyBehavior passHref>
-            <SidebarMenuButton
-              isActive={pathname === href}
-              tooltip={{
-                children: label,
-              }}
-            >
+          <SidebarMenuButton
+            asChild
+            isActive={pathname === href}
+            tooltip={{
+              children: label,
+            }}
+          >
+            <Link href={href}>
               {icon}
               <span>{label}</span>
-            </SidebarMenuButton>
-          </Link>
+            </Link>
+          </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
