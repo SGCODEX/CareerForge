@@ -21,10 +21,12 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Loader2, Sparkles, Wand2, Star, ThumbsUp, Lightbulb } from 'lucide-react';
+import { Loader2, Sparkles, Wand2, Star, ThumbsUp, Lightbulb, Upload } from 'lucide-react';
 import { analyzeResume, ResumeAnalysisOutput } from '@/ai/flows/resume-analyzer-flow';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   resumeText: z.string().min(100, 'Resume text must be at least 100 characters long.'),
@@ -41,6 +43,22 @@ export default function ResumeAnalyzerPage() {
       resumeText: '',
     },
   });
+  
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+        if (file.type.startsWith('text/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target?.result as string;
+                form.setValue('resumeText', text);
+            };
+            reader.readAsText(file);
+        } else {
+            setError('Please upload a plain text file (.txt). PDF and Word documents are not yet supported.');
+        }
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -70,30 +88,53 @@ export default function ResumeAnalyzerPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Paste Your Resume</CardTitle>
+          <CardTitle>Analyze Your Resume</CardTitle>
           <CardDescription>
-            Copy and paste the text from your resume into the box below.
+            You can either paste your resume text below or upload a text file.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="resumeText"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Paste your resume text here..."
-                        className="resize-y min-h-[250px] font-mono text-sm"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid gap-4">
+                <div className="grid gap-2">
+                    <Label htmlFor="resume-file">Upload Resume File</Label>
+                    <div className="flex items-center gap-2">
+                        <Input id="resume-file" type="file" onChange={handleFileChange} accept=".txt" className="flex-grow" />
+                        <Button type="button" variant="outline" size="icon" onClick={() => document.getElementById('resume-file')?.click()}>
+                            <Upload className="h-4 w-4" />
+                        </Button>
+                    </div>
+                     <p className="text-xs text-muted-foreground">Please upload a plain text (.txt) file.</p>
+                </div>
+                <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-card px-2 text-muted-foreground">
+                            Or
+                        </span>
+                    </div>
+                </div>
+                <FormField
+                    control={form.control}
+                    name="resumeText"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Paste Resume Text</FormLabel>
+                        <FormControl>
+                        <Textarea
+                            placeholder="Paste your resume text here..."
+                            className="resize-y min-h-[250px] font-mono text-sm"
+                            {...field}
+                        />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+              </div>
               <Button type="submit" disabled={isLoading} className="w-full">
                 {isLoading ? (
                   <>
