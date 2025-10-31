@@ -11,6 +11,7 @@ const navLinks: { [key in Role]: { href: string; label: string; hidden?: boolean
     { href: '/', label: 'Dashboard' },
     { href: '/jobs', label: 'Jobs' },
     { href: '/interviews', label: 'Interviews' },
+    { href: '/resume-analyzer', label: 'Resume Analyzer' },
     { href: '/edit-profile', label: 'Edit Profile', hidden: true },
   ],
   faculty: [{ href: '/', label: 'Dashboard' }],
