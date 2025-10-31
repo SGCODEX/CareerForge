@@ -8,6 +8,7 @@ export type Student = {
   skills: string[];
   email: string;
   avatarUrl: string;
+  college: string;
 };
 
 export type Job = {

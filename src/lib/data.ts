@@ -1,10 +1,11 @@
 import type { Student, Job, InterviewExperience } from './types';
 
-export const students: Student[] = [
+export let students: Student[] = [
   {
     id: 1,
     name: 'Alex Johnson',
     department: 'Computer Science',
+    college: 'University of Engineering',
     cgpa: 3.8,
     skills: ['React', 'Node.js', 'Python', 'Machine Learning', 'Next.js'],
     email: 'alex.j@university.edu',
@@ -14,6 +15,7 @@ export const students: Student[] = [
     id: 2,
     name: 'Brenda Smith',
     department: 'Electrical Engineering',
+    college: 'University of Engineering',
     cgpa: 3.5,
     skills: ['C++', 'Embedded Systems', 'VHDL', 'MATLAB'],
     email: 'brenda.s@university.edu',
@@ -23,6 +25,7 @@ export const students: Student[] = [
     id: 3,
     name: 'Charlie Brown',
     department: 'Data Science',
+    college: 'University of Arts & Sciences',
     cgpa: 3.9,
     skills: ['Python', 'R', 'SQL', 'Tableau', 'Pandas'],
     email: 'charlie.b@university.edu',

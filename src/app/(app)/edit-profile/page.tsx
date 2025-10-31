@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().email('Invalid email address'),
+  college: z.string().min(1, 'College is required'),
   department: z.string().min(1, 'Department is required'),
   cgpa: z.coerce.number().min(0, 'CGPA must be positive').max(10, 'CGPA cannot be more than 10'),
   skills: z.string().min(1, 'At least one skill is required'),
@@ -37,6 +38,7 @@ export default function EditProfilePage() {
     defaultValues: {
       name: currentStudent.name,
       email: currentStudent.email,
+      college: currentStudent.college,
       department: currentStudent.department,
       cgpa: currentStudent.cgpa,
       skills: currentStudent.skills.join(', '),
@@ -86,6 +88,19 @@ export default function EditProfilePage() {
                           <FormLabel>Email</FormLabel>
                           <FormControl>
                               <Input type="email" placeholder="e.g., alex.j@university.edu" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                     <FormField
+                      control={form.control}
+                      name="college"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>College</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g., University of Engineering" {...field} />
                           </FormControl>
                           <FormMessage />
                           </FormItem>
