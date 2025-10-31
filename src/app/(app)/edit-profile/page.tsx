@@ -20,6 +20,10 @@ import { useRole } from '@/hooks/use-role';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const formSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  email: z.string().email('Invalid email address'),
+  department: z.string().min(1, 'Department is required'),
+  cgpa: z.coerce.number().min(0, 'CGPA must be positive').max(4, 'CGPA cannot be more than 4'),
   skills: z.string().min(1, 'At least one skill is required'),
 });
 
@@ -31,6 +35,10 @@ export default function EditProfilePage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: currentStudent.name,
+      email: currentStudent.email,
+      department: currentStudent.department,
+      cgpa: currentStudent.cgpa,
       skills: currentStudent.skills.join(', '),
     },
   });
@@ -51,11 +59,65 @@ export default function EditProfilePage() {
         <Card>
             <CardHeader>
                 <CardTitle>Edit Your Profile</CardTitle>
-                <CardDescription>Update your skills below.</CardDescription>
+                <CardDescription>Update your profile information below.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Full Name</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g., Alex Johnson" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                              <Input type="email" placeholder="e.g., alex.j@university.edu" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                    <div className="grid grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="department"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Department</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g., Computer Science" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="cgpa"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>CGPA</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.1" placeholder="e.g., 3.8" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                      />
+                    </div>
                     <FormField
                     control={form.control}
                     name="skills"
